@@ -36,9 +36,7 @@ async function withSizedGalleries(list) {
 }
 
 async function scanArt() {
-  const { ocs, galleries } = manifest('art').view;
-  const [sizedOcs, sizedGalleries] = await Promise.all([withSizes(ocs), withSizedGalleries(galleries)]);
-  return { ocs: sizedOcs, galleries: sizedGalleries };
+  return { galleries: await withSizedGalleries(manifest('art').view.galleries) };
 }
 
 async function scanPhotos() {

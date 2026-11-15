@@ -81,13 +81,3 @@ gallery:
         description: |
           **markdown** descriptions
 ```
-
-### OC Cards (`/art`, top of `art.yaml`)
-```yaml
-ocs: # manual order
-  - name: oc1
-    colors: ["#start", "#end"] # (optional) card bg colors
-    image: "oc1.png" # or `dir:`
-    description: |
-      **markdown** descriptions
-```

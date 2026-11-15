@@ -61,78 +61,10 @@
   }
   .content section { scroll-margin-top: 5.208rem; }
 
-  /* OC's: 385x500 cards, gap 32, in a Glass panel (glass.css: radius 24, padding 40).
-     The card shape is fixed; the panel shrinks to fit fewer than three and wraps more. */
-  .ocs {
-    display: flex; flex-wrap: wrap; gap: 1.667rem;
-    width: fit-content; max-width: 100%;
-    margin-top: 1.042rem;
-    padding: 2.083rem;
-  }
-  .oc-hit { flex: 0 0 auto; width: 20.069rem; }   /* a real width, so the panel's fit-content sees it */
-  .oc-card {
-    position: relative; display: block; width: 100%;
-    aspect-ratio: 385 / 500;
-    border-radius: 0.417rem;
-    overflow: hidden;
-    background: linear-gradient(to bottom right, var(--from), var(--to));
-  }
-  /* The art fills the card. A cut-out (transparent png) gets the Sketch "Hero" offset shadow in the
-     card's start color; on an opaque image it's hidden behind the image itself. */
-  .oc-card > img {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-    filter: drop-shadow(-1.042rem -0.417rem 0 var(--from, transparent));
-  }
-  /* "Name BG": 137px frosted band, slanted top edge (points from the Sketch shape). It's a blurred
-     copy of the card's own art, not a backdrop-filter: Safari renders a backdrop blur in tiles and
-     sometimes leaves some of them stale after the image loads, so the band looked progressively less
-     blurred toward the bottom until something repainted it. The copy is clipped to the same shape,
-     and scaled a little so the blur's own faded edge falls outside the card (overflow: hidden). */
-  .oc-band {
-    position: absolute; inset: 0;
-    clip-path: polygon(0 100%, 0 calc(100% - 3.958rem), 99.83% calc(100% - 7.167rem), 100% 100%);
-  }
-  .oc-band::after {   /* the band's white 5% tint, over the blurred copy */
-    content: ""; position: absolute; inset: 0;
-    background: rgba(255,255,255,0.05);
-  }
-  /* The copy is the card's whole picture (gradient + art + its offset shadow), so the blur is opaque
-     like a real backdrop blur. Blurring the bare art instead left its transparent areas see-through,
-     letting the sharp art underneath show through as haze. */
-  .band-blur {
-    position: absolute; inset: 0;
-    background: linear-gradient(to bottom right, var(--from), var(--to));
-    filter: blur(0.833rem);
-    transform: scale(1.06);
-    will-change: filter, transform;
-  }
-  .band-blur > img {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-    filter: drop-shadow(-1.042rem -0.417rem 0 var(--from, transparent));
-  }
-  .oc-name {
-    /* The padding gives the 4px outside stroke (and the hover glow, a filter) room inside the element's
-       box: a filter clips to the box, and the stroke sticks out past a bare line box. The offsets
-       are the original right/bottom (2.5rem, 1.667rem) minus the padding, so the text doesn't move. */
-    --pad: 0.833rem;
-    position: absolute; right: calc(2.5rem - var(--pad)); bottom: calc(1.667rem - var(--pad));
-    padding: var(--pad);
-    font-size: 2.0833rem; font-weight: 700; line-height: 1.1;
-    color: #fff;
-    /* 4px outside stroke: a centered stroke of 8px painted *under* the fill */
-    -webkit-text-stroke: 0.4167rem #141414;
-    paint-order: stroke fill;
-    stroke-linejoin: round;
-  }
-
   /* More: the Gallery component (lib/components/gallery.css): a heading over a wrapping run of Cards. */
   .content section + section { margin-top: 4.375rem; }   /* 84 */
 
-  /* Off-screen images have their src removed (see the observer in the script): no alt-text flash. */
-  img:not([src]) { visibility: hidden; }
-
   /* Hover: cardFx (lib/effects/cardFx.css): the hitbox (createHit, gallery.js) is the .card-fx-hit, the cards are .card-fx. */
-  .empty { margin-top: 1.042rem; font-size: 1.0417rem; opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -140,17 +72,10 @@
 <div class="bg"></div>
 <main class="content" id="content">
 
-  <section id="ocs">
-    <h2 class="heading">OC’s</h2>
-    <div class="ocs glass" id="ocs-list"></div>
-  </section>
-
-
 </main>
 
 <nav class="sidebar" id="nav">
   <h1 class="title sidebar-title">Art</h1>
-  <a class="sidebar-heading" href="#ocs">OC’s</a>
 </nav>
 
 <script src="/lib/vendor/marked.umd.js"></script>
@@ -166,56 +91,7 @@
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  // OC images load as they approach the screen and unload (src removed, so the browser can drop the
-  // decoded bitmap) once they're a screen away. Every box is sized up front (fixed aspect ratio), so
-  // none of this moves the layout. The observer watches the card, not the src-less <img>s in it.
-  const lazy = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) {
-      for (const image of target.querySelectorAll('img[data-src]')) {
-        if (isIntersecting) image.src = image.dataset.src;
-        else { image.removeAttribute('src'); image.classList.remove('loaded'); }
-      }
-    }
-  }, { rootMargin: '100% 0px' });
-  const img = (src, alt) => {
-    const node = el('img');
-    node.dataset.src = src; node.alt = alt;
-    node.decoding = 'async';
-    node.addEventListener('load', () => node.classList.add('loaded'));
-    return node;
-  };
-  const empty = (parent) => parent.appendChild(el('p', 'empty', 'Nothing here yet.'));
-
-  // Wraps a card's art in its hover hitbox (gallery.js): the art gets a "3 images" pill when the
-  // entry is a carousel, and the invisible button over it opens the dialog. Returns the hitbox.
-  const hitbox = (art, entry) => createHit(art, {
-    label: `View ${entry.title}`,
-    badge: entry.images.length > 1 ? `${entry.images.length} images` : null,
-    onOpen: () => openDialog(entry),
-  });
-
-  function renderOcs(ocs) {
-    const list = document.getElementById('ocs-list');
-    if (!ocs.length) return empty(list);
-    for (const oc of ocs) {
-      const card = el('article', 'oc-card card-fx');
-      if (oc.from && oc.to) {
-        card.style.setProperty('--from', oc.from);
-        card.style.setProperty('--to', oc.to);
-      }
-      const band = el('div', 'oc-band');
-      const bandBlur = el('div', 'band-blur');
-      bandBlur.appendChild(img(oc.images[0].src, ''));
-      band.appendChild(bandBlur);
-      card.append(img(oc.images[0].src, oc.name), band, el('div', 'oc-name glow-fx', oc.name));
-      const hit = hitbox(card, { title: oc.name, description: oc.description, images: oc.images });
-      hit.classList.add('oc-hit', 'glow-fx-hit');   // the name scales + glows on hover (glowFx.css)
-      list.appendChild(hit);
-      lazy.observe(card);
-    }
-  }
-
-  // Galleries come from art.yaml: each is a section after the OCs, with its sub-galleries (years...) under it in the sidebar.
+  // Galleries come from art.yaml: each is a section, with its sub-galleries (years...) under it in the sidebar.
   const renderMore = (galleries) => renderGalleries(galleries, {
     main: document.getElementById('content'),
     nav: document.getElementById('nav'),
@@ -232,8 +108,8 @@
 
   fetch('/api/art')
     .then((res) => res.json())
-    .then(({ ocs, galleries }) => { renderOcs(ocs); renderMore(galleries); })
-    .catch(() => { empty(document.getElementById('ocs-list')); if (document.querySelectorAll('.content section').length < 2) renderMore([]); })
+    .then(({ galleries }) => renderMore(galleries))
+    .catch(() => renderMore([]))
     .finally(() => { loadSidebar(); window.glassRims?.(); });   // rims for the cards that were just added
 </script>
 <script src="/lib/styles/glass.js"></script>

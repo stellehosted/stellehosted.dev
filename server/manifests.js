@@ -8,7 +8,7 @@ const { CONTENT_DIR, MANIFEST_DIR } = require('./config');
 // The content folder (a NAS share) holds far more than the site shows, so nothing is discovered by
 // listing folders. Two YAML files in its manifests/ folder say what is on the site, and ONLY the images they
 // name can be served from /content/ (see README, "Adding Content"):
-//   art.yaml     { ocs: [...], gallery: [...] }
+//   art.yaml     { gallery: [...] }
 //   photos.yaml  { gallery: [...] }
 //   design.yaml  { gallery: [...] }
 // A gallery is { name, folder, cards: [...] }. Its name is its heading on the page and in the sidebar,
@@ -142,14 +142,7 @@ function readGalleries(list, where, allowed) {
 // image sizes are filled in, `allowed` every file the manifest names.
 function buildArt(doc) {
   const allowed = newAllowed();
-  const ocs = asList(doc?.ocs).flatMap((raw, i) => {
-    const entry = readEntry(raw, `art.yaml ocs[${i}]`, allowed);
-    if (!entry) return [];
-    if (!raw.name) { console.warn(`[content] art.yaml ocs[${i}]: no name, skipped`); return []; }
-    const [from, to] = asList(raw.colors);   // no colors = no gradient
-    return [{ name: String(raw.name), from: from ?? null, to: to ?? null, ...entry }];
-  });
-  return { view: { ocs, galleries: readGalleries(doc?.gallery, 'art.yaml gallery', allowed) }, allowed };
+  return { view: { galleries: readGalleries(doc?.gallery, 'art.yaml gallery', allowed) }, allowed };
 }
 
 function buildPhotos(doc) {
