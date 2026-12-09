@@ -9,9 +9,6 @@ const { scanArt, scanPhotos, scanDesign, serveContent } = require('./content');
 
 const PORT = process.env.PORT || 8080;
 
-// Test data instead of Navidrome: see server/mock.js.
-const MOCK = process.env.NOWPLAYING_MOCK ? require('./mock') : null;
-
 function serveStatic(req, res, urlPath) {
   let rel;
   try {
@@ -46,14 +43,13 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
 
   if (url.pathname === '/api/nowplaying') {
-    const data = MOCK ? MOCK.mockNowPlaying() : await fetchNowPlaying();
+    const data = await fetchNowPlaying();
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(data));
     return;
   }
 
   if (url.pathname === '/api/coverart') {
-    if (MOCK) { MOCK.mockCoverArt(res, url.searchParams.get('id')); return; }
     await handleCoverArt(req, res, url.searchParams.get('id'));
     return;
   }

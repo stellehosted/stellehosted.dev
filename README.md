@@ -12,7 +12,6 @@ My personal website, and a perpetual work in progress...
 ```bash
 PORT=3000 node server/server.js
 ```
-Set `NOWPLAYING_MOCK=1` in `environment:` (or the shell) to seed test nowPlaying data
 
 <br>
 

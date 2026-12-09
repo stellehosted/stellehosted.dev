@@ -11,10 +11,6 @@ services:
       NAVIDROME_PASSWORD: 
       NAVIDROME_USERNAME_FILTER: 
 
-      # Serve test now-playing data (see server/mock.js)
-      # paused, warm, dark, light, long, short, nocover, nothing
-      NOWPLAYING_MOCK: ""
-
     volumes:
       - ./content:/app/content:ro
       - ./content/manifests:/app/content/manifests
