@@ -1,19 +1,23 @@
 /* -- Gallery ---------------------
-   The Sketch "Gallery": a Heading, 20 below it a wrapping run of Cards (gap 32, as wide as the page's content column). Each card
-   is the Card component (card.css) inside a hitbox: an invisible button over it opens the entry.
+   The Sketch "Gallery": a Heading, 20 below it justified rows of Cards, 32 apart. As wide as the
+   page's content column. gallery.js sizes and places the cards: up to three a row, one image height
+   per row. Each card is the Card component (card.css) inside a hitbox: an invisible button over it
+   opens the entry.
    Needs text.css (.heading) and card.css. */
 .gallery {
   display: flex; flex-direction: column; gap: 1.042rem;   /* 20 */
   width: 100%;                                            /* fills the content column */
 }
 .gallery-cards {
-  display: flex; flex-wrap: wrap; gap: 1.667rem;          /* 32, across and down */
-  align-items: flex-start;
+  position: relative;
+  gap: 1.667rem;   /* 32, across and down: gallery.js reads it */
 }
+.gallery-measure { height: 0; }
 
-/* The hitbox: sized by the card inside it, never wider than the gallery (a wider panorama is cropped). */
-.gallery-hit { position: relative; flex: 0 0 auto; max-width: 100%; }
-.gallery-hit > .card-box { max-width: 100%; }
+/* The hitbox: as wide as a card on its own. In a gallery, gallery.js sets its width and the card fills it. */
+.gallery-hit { position: relative; width: 21.458rem; max-width: 100%; }   /* 412 */
+.gallery-cards > .gallery-hit { position: absolute; left: 0; top: 0; }
+.gallery-cards > .gallery-hit > .card-box { width: 100%; }
 .gallery-open {
   position: absolute; inset: 0; width: 100%; height: 100%;
   padding: 0; border: 0; background: none; cursor: pointer;
