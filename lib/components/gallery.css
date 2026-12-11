@@ -10,7 +10,7 @@
 }
 .gallery-cards {
   position: relative;
-  gap: 1.667rem;   /* 32, across and down: gallery.js reads it */
+  gap: min(1.667rem, 3vw);   /* 32 at full size, less in a narrow window; across and down: gallery.js reads it */
 }
 .gallery-measure { height: 0; }
 
@@ -31,7 +31,4 @@
   background: rgba(0,0,0,0.55);
   pointer-events: none;
 }
-/* Year links land on a card, with the same 100 above it as a heading. */
-.gallery-hit { scroll-margin-top: 5.208rem; }
-
 .gallery-empty { font-size: 1.0417rem; opacity: 0.6; }

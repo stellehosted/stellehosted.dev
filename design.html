@@ -53,6 +53,12 @@
   }
   .content section { scroll-margin-top: 5.208rem; }
   .content section + section { margin-top: 4.375rem; }   /* 84 */
+
+  /* Mobile: the sidebar is a 124 rail (sidebar.css), so the column starts right after it, as on photos.html. */
+  @media (aspect-ratio < 1/1) {
+    .content { margin-left: 6.458rem; margin-right: 5.208rem; padding: 4.167rem 0 15rem; }
+    .content section { scroll-margin-top: 4.167rem; }
+  }
 </style>
 </head>
 <body>
@@ -70,8 +76,7 @@
 <script src="/lib/components/gallery.js"></script>
 <script>
   // Content comes from the server's /api/design, which lists the galleries in design.yaml (see README
-  // "Adding content"): one gallery per top-level gallery, and in the sidebar, one heading per gallery
-  // with its sub-galleries (years, grade levels...) under it.
+  // "Adding content"): one gallery per top-level gallery, and in the sidebar, one heading per gallery.
   const render = (galleries) => renderGalleries(galleries, {
     main: document.getElementById('sections'),
     nav: document.getElementById('nav'),

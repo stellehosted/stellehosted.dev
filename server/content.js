@@ -29,8 +29,8 @@ async function withSizes(entries) {
 
 async function withSizedGalleries(list) {
   const sized = await Promise.all(list.map(async (g) => {
-    const [pieces, galleries] = await Promise.all([withSizes(g.pieces), withSizedGalleries(g.galleries)]);
-    return pieces.length || galleries.length ? { name: g.name, pieces, galleries } : null;
+    const pieces = await withSizes(g.pieces);
+    return pieces.length ? { name: g.name, pieces } : null;
   }));
   return sized.filter(Boolean);
 }

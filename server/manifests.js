@@ -13,8 +13,7 @@ const { CONTENT_DIR, MANIFEST_DIR } = require('./config');
 //   design.yaml  { gallery: [...] }
 // A gallery is { name, folder, cards: [...] }. Its name is its heading on the page and in the sidebar,
 // and the headings are in the order listed. Its cards are paths relative to `folder` (a path
-// relative to the content folder), and the subfolders they sit in become the subheadings (years,
-// grade levels...). A card is an image path, or { image | dir, description }: `dir` is a folder whose
+// relative to the content folder). A card is an image path, or { image | dir, description }: `dir` is a folder whose
 // images are all the card (a carousel), and everything directly in it can be served.
 const YAML = require('../lib/vendor/yaml');
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.heic', '.heif']);
@@ -99,42 +98,19 @@ function withFolder(card, folder) {
   return { ...raw, image: join(raw.image), dir: join(raw.dir) };
 }
 
-// Subfolders (relative to the gallery's folder) that a card sits in: a single image's folder, or for
-// a `dir` the folder above it. [] = directly in the gallery's folder.
-function subfolders(piece, prefix) {
-  const unit = piece.dir ?? piece.image;
-  if (!prefix || !unit.startsWith(prefix)) return [];
-  return path.posix.dirname(unit.slice(prefix.length)).split('/').filter((seg) => seg && seg !== '.');
-}
-
-// Galleries stay in the order the manifest lists them. Inside one, pieces are newest first, and so
-// are the subfolders, by name (names that start with a year or number sort the same way). A
-// gallery with nothing in it is left out.
+// Galleries stay in the order the manifest lists them. Inside one, pieces are newest first. A gallery
+// with nothing in it is left out.
 function readGalleries(list, where, allowed) {
   return asList(list).flatMap((raw, i) => {
     const at = `${where}[${i}]`;
     if (!raw?.name) { console.warn(`[content] ${at}: no name, skipped`); return []; }
     const folder = typeof raw.folder === 'string' ? path.posix.normalize(raw.folder.trim().replace(/\\/g, '/')).replace(/\/+$/, '') : '';
-    const prefix = folder && folder !== '.' ? folder + '/' : '';
+    const base = folder === '.' ? '' : folder;
 
-    const root = { pieces: [], subs: new Map() };
-    asList(raw.cards).forEach((entry, j) => {
-      const piece = readPiece(withFolder(entry, prefix ? folder : ""), `${at}.cards[${j}]`, allowed);
-      if (!piece) return;
-      let node = root;
-      for (const seg of subfolders(piece, prefix)) {
-        if (!node.subs.has(seg)) node.subs.set(seg, { pieces: [], subs: new Map() });
-        node = node.subs.get(seg);
-      }
-      node.pieces.push(piece);
-    });
-
-    const view = (name, node) => ({
-      name,
-      pieces: node.pieces.sort(newestFirst),
-      galleries: [...node.subs].map(([sub, child]) => view(sub, child)).sort((a, b) => byName(b.name, a.name)),
-    });
-    return root.pieces.length || root.subs.size ? [view(String(raw.name), root)] : [];
+    const pieces = asList(raw.cards)
+      .map((entry, j) => readPiece(withFolder(entry, base), `${at}.cards[${j}]`, allowed))
+      .filter(Boolean);
+    return pieces.length ? [{ name: String(raw.name), pieces: pieces.sort(newestFirst) }] : [];
   });
 }
 

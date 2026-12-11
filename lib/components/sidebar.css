@@ -9,15 +9,13 @@
      <nav class="sidebar">
        <h1 class="title sidebar-title">Art</h1>
        <a class="sidebar-heading" href="#a">Heading</a>
-       <div class="sidebar-group">
-         <a class="sidebar-heading" href="#b">Heading</a>
-         <ul class="sidebar-list"><li><a href="#c">Body text link</a></li></ul>
-       </div>
+       <a class="sidebar-heading" href="#b">Heading</a>
      </nav>
    Each heading is a 300x64 "Selection" pill with a light on its left. Hover shows the pill; the
    heading whose section is on screen gets .is-active (sidebar.js tracks it): pill + violet glow +
    lit light. Put the nav after the page content in the DOM: the strip blurs whatever paints
-   before it. */
+   before it.
+   In portrait it's a thin rail of lights instead: see the mobile section at the bottom. */
 
 /* The title and the headings are the shared .title / .heading text styles (text.css, link it before
    this file): sidebar.js adds .heading to each heading's text, and the title carries .title in the
@@ -36,7 +34,7 @@
   pointer-events: none;
 }
 .sidebar a { pointer-events: auto; color: inherit; text-decoration: none; }
-.sidebar h1, .sidebar ul { margin: 0; padding: 0; list-style: none; }
+.sidebar h1 { margin: 0; padding: 0; }
 
 /* "Art" is the Title style as is (80px, weight 900, text.css). */
 .sidebar-title {
@@ -46,7 +44,7 @@
 /* Heading = the pill. It starts 52px left of the text (x=48) so the light sits at x=72. */
 .sidebar-heading {
   position: relative;
-  display: block;
+  display: block; flex: none;                /* keeps its height in a short window */
   width: 15.625rem; height: 3.333rem;        /* 300 x 64 */
   margin-left: -2.708rem;
   padding: 0 0 0 2.708rem;                   /* text left edge; the text itself is centered vertically */
@@ -103,13 +101,6 @@
   box-shadow: 0 0 0.833rem #dfd4ff;
 }
 
-/* A heading with sub-links under it ("More" + years): list starts 8px below the pill. */
-.sidebar-group { display: flex; flex-direction: column; align-items: flex-start; gap: 0.417rem; }
-.sidebar-list { display: flex; flex-direction: column; gap: 1.042rem; }
-.sidebar-text, .sidebar-list a { display: block; font-size: 1.0417rem; font-weight: 400; line-height: 1.2; color: #fff; }   /* 20/24 */
-.sidebar-list a { transition: opacity 0.15s ease; }
-.sidebar-list a:hover { opacity: 0.7; }
-
 /* Sidebar BG: black 50% -> transparent left-to-right over the 384px, plus a background blur. Fixed
    and full height so it never stops short of the viewport on tall screens, and it starts at the
    window's left edge so letterbox bars are covered too. */
@@ -130,4 +121,86 @@
   -webkit-backdrop-filter: blur(calc(var(--r) * sqrt(2 * var(--i) - 1) / 6));
   -webkit-mask-image: linear-gradient(to left, transparent calc((var(--i) - 1) * 100% / 6), #000 calc(var(--i) * 100% / 6));
   mask-image: linear-gradient(to left, transparent calc((var(--i) - 1) * 100% / 6), #000 calc(var(--i) * 100% / 6));
+}
+
+/* ===== mobile (Sketch "Photos (Mobile)", 1080x1920 canvas) =====
+   Applies to every page in portrait, like the dock. The sidebar is a 124px rail: the title turned on
+   its side over a column of lights, one per heading. Tapping a light goes to its section; holding it
+   expands it into a pill with the heading's name (sidebar.js adds .is-peek and --name-w, the name's
+   width). Pages set their own content margin to clear the rail. */
+@media (aspect-ratio < 1/1) {
+  .sidebar {
+    width: 6.458rem; height: 100svh;          /* 124 */
+    align-items: center;
+    padding: 0 0 10rem;                       /* centered in the space above the dock */
+    gap: 0;
+  }
+  .sidebar-bg, .sidebar-bg .blur { width: 6.458rem; }
+  .sidebar-bg { background: linear-gradient(to right, rgba(0,0,0,0.5), rgba(0,0,0,0)); }
+  .sidebar-glow { display: none; }
+
+  /* Reads bottom to top. The fill and the glow are turned too, so they still follow the letters. */
+  .sidebar .sidebar-title {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    margin: 0 0 2.5rem;                       /* 48 to the first light's row */
+    font-size: 2.0833rem;                     /* 40 */
+    background-image: linear-gradient(to left, rgba(255,255,255,0.75), #fff);
+    filter: drop-shadow(-0.625rem 0 1.25rem rgba(255,255,255,0.25));
+  }
+
+  /* The hit area: as wide as the rail, 64 tall. touch-action lets a held finger slide between lights. */
+  .sidebar-heading {
+    width: 6.458rem; height: 3.333rem;
+    margin: 0; padding: 0;
+    overflow: visible;
+    touch-action: none;
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;                            /* keyboard focus opens the pill instead */
+  }
+  .sidebar-light {
+    left: calc(50% - 0.625rem); top: calc(50% - 0.625rem);
+    width: 1.25rem; height: 1.25rem;          /* 24 */
+    border-width: 0.104rem;
+    background:
+      radial-gradient(circle 0.52rem at 39% 40%, #999, #323232) padding-box,
+      linear-gradient(#353535, #4a4a4a) border-box;
+  }
+  .sidebar-heading.is-active .sidebar-light {
+    background:
+      radial-gradient(circle 0.52rem at 39% 40%, #fff, #c7a3f8) padding-box,
+      linear-gradient(#c9adef, #9658d5) border-box;
+    box-shadow: 0 0 1.667rem #dfd4ff;
+  }
+
+  /* The pill starts as the light's own circle and grows out of it, 80 tall. Darker and blurrier than
+     on desktop, because it opens over the photos. */
+  .sidebar-heading::before {
+    inset: auto;
+    left: calc(50% - 0.625rem); top: calc(50% - 0.625rem);
+    width: 1.25rem; height: 1.25rem;
+    border-radius: 1.042rem;
+    background: rgba(32,32,32,0.6);
+    backdrop-filter: blur(0.833rem); -webkit-backdrop-filter: blur(0.833rem);
+    transition: opacity 0.15s ease, left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease;
+  }
+  .sidebar-heading:hover::before, .sidebar-heading.is-active::before { opacity: 0; }   /* hover sticks after a tap */
+  .sidebar-heading-text {
+    left: 5.729rem;                           /* 110, clear of the finger */
+    font-size: 2.0833rem;                     /* 40 */
+    opacity: 0;
+    transition: opacity 0.1s ease;
+  }
+  .sidebar-heading.is-peek::before, .sidebar-heading:focus-visible::before {
+    opacity: 1;
+    left: 1.146rem; top: calc(50% - 2.083rem);
+    width: calc(4.583rem + var(--name-w, 10rem) + 1.667rem); height: 4.167rem;
+  }
+  .sidebar-heading.is-peek .sidebar-heading-text, .sidebar-heading:focus-visible .sidebar-heading-text {
+    opacity: 1;
+    transition: opacity 0.2s ease 0.1s;
+  }
+}
+@media (aspect-ratio < 1/1) and (prefers-reduced-motion: reduce) {
+  .sidebar-heading::before { transition: opacity 0.15s ease; }
 }

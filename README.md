@@ -42,7 +42,7 @@ Manually ordered sections of `cards`
 | Gallery | Description |
 |---|---|
 | `name` | Page content & sidebar heading  
-| `folder` | Where the cards are, relative to `content/`<br>- Subfolders in `folder` are sidebar subheadings, sorted by name |
+| `folder` | Where the cards are, relative to `content/` |
 | `sync` | (optional, default `true`) `false` = [Auto-sync](#auto-sync) leaves this gallery's `cards` alone |
 
 <br>
@@ -74,7 +74,7 @@ gallery:
     cards:
       - image: "[2026-01-01] image.jpg"
 
-      - image: "2026/[2026-02-01] image2.jpg" # in "2026" subfolder & under "2026" subheading
+      - image: "2026/[2026-02-01] image2.jpg" # in "2026" subfolder
 
       - dir: "2026/[2026-03-01] multiImage"
         description: |

@@ -87,7 +87,7 @@ svg.dock-rims {
    the 1080x1920 contain-fit unit (19.2 px of the canvas, same convention as desktop). The svg box
    hangs 71.25px below the viewport (the Sketch instance is flush with the bottom), and the BG
    strip is 294.56px tall (still a 16px blur). */
-@media (orientation: portrait) {
+@media (aspect-ratio < 1/1) {
   .dock-wrap, .dock-glass, svg.dock-rims, .dock-bg {
     --u: min(1.7778vw, 1svh);
     --k: 1.56006;

@@ -64,6 +64,12 @@
   /* More: the Gallery component (lib/components/gallery.css): a heading over a wrapping run of Cards. */
   .content section + section { margin-top: 4.375rem; }   /* 84 */
 
+  /* Mobile: the sidebar is a 124 rail (sidebar.css), so the column starts right after it, as on photos.html. */
+  @media (aspect-ratio < 1/1) {
+    .content { margin-left: 6.458rem; margin-right: 5.208rem; padding: 4.167rem 0 15rem; }
+    .content section { scroll-margin-top: 4.167rem; }
+  }
+
   /* Hover: cardFx (lib/effects/cardFx.css): the hitbox (createHit, gallery.js) is the .card-fx-hit, the cards are .card-fx. */
 </style>
 </head>
@@ -91,7 +97,7 @@
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  // Galleries come from art.yaml: each is a section, with its sub-galleries (years...) under it in the sidebar.
+  // Galleries come from art.yaml: each is a section, with a heading in the sidebar.
   const renderMore = (galleries) => renderGalleries(galleries, {
     main: document.getElementById('content'),
     nav: document.getElementById('nav'),

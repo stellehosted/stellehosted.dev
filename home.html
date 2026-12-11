@@ -218,7 +218,7 @@
      Same unit convention, now on the portrait canvas: 1rem = 19.2 canvas px, so 56.25rem is the
      canvas width and 100rem its height (contain fit, centered). Values are Sketch px / 19.2.
      Everything is centered on the canvas, so the text blocks use text-align instead of a left. */
-  @media (orientation: portrait) {
+  @media (aspect-ratio < 1/1) {
     html { font-size: min(1.7778vw, 1vh); }
     .canvas {
       left: calc(50% - 28.125rem); top: calc(50% - 50rem);
