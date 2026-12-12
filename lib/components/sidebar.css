@@ -19,7 +19,7 @@
 
 /* The title and the headings are the shared .title / .heading text styles (text.css, link it before
    this file): sidebar.js adds .heading to each heading's text, and the title carries .title in the
-   markup. Only the heading's size is overridden below (32px, a local override in Sketch). */
+   markup. */
 
 /* Content: vertically centered stack, text left edge at x=100. The column itself ignores the
    pointer so the wheel still scrolls the page behind it; only the links are interactive. */
@@ -53,8 +53,8 @@
 }
 .sidebar-heading-text {
   position: absolute; left: 2.708rem; top: 50%; transform: translateY(calc(-50% + 0.06em));   /* anchored to the pill's left-center, so any font size stays centered (the light is at the same mid-line). The box centers on ascent+descent, not on the lowercase letters (x-height), so the 0.06em nudge down is in em to scale with the shrunk text. Tune it here. */
-  font-size: 1.6667rem; white-space: nowrap;
-}   /* the Heading style (text.css) with its size overridden to 32px, as in Sketch */
+  white-space: nowrap;
+}
 
 /* Pill ("Hover"): gray 10%, 8px background blur, white inner glow. Shown on hover and when active. */
 .sidebar-heading::before {

@@ -1,5 +1,5 @@
 /* -- Gallery ---------------------
-   The Sketch "Gallery": a Heading, 20 below it justified rows of Cards, 32 apart. As wide as the
+   The Sketch "Gallery": a Heading, 20 below it justified rows of Cards, 24 apart. As wide as the
    page's content column. gallery.js sizes and places the cards: up to three a row, one image height
    per row. Each card is the Card component (card.css) inside a hitbox: an invisible button over it
    opens the entry.
@@ -10,25 +10,17 @@
 }
 .gallery-cards {
   position: relative;
-  gap: min(1.667rem, 3vw);   /* 32 at full size, less in a narrow window; across and down: gallery.js reads it */
+  gap: min(1.25rem, 3vw);   /* 24 at full size, less in a narrow window; across and down: gallery.js reads it */
 }
 .gallery-measure { height: 0; }
 
 /* The hitbox: as wide as a card on its own. In a gallery, gallery.js sets its width and the card fills it. */
 .gallery-hit { position: relative; width: 21.458rem; max-width: 100%; }   /* 412 */
 .gallery-cards > .gallery-hit { position: absolute; left: 0; top: 0; }
-.gallery-cards > .gallery-hit > .card-box { width: 100%; }
+.gallery-cards > .gallery-hit > .card { width: 100%; }
 .gallery-open {
   position: absolute; inset: 0; width: 100%; height: 100%;
   padding: 0; border: 0; background: none; cursor: pointer;
 }
 .gallery-open:focus-visible { outline: 0.208rem solid #fff; outline-offset: 0.208rem; border-radius: 0.833rem; }
-/* "3 images" pill on an entry that opens into a carousel */
-.gallery-badge {
-  position: absolute; top: 0.833rem; right: 0.833rem;
-  padding: 0.208rem 0.625rem; border-radius: 1rem;
-  font-size: 0.833rem; font-weight: 700; line-height: 1.4;
-  background: rgba(0,0,0,0.55);
-  pointer-events: none;
-}
 .gallery-empty { font-size: 1.0417rem; opacity: 0.6; }

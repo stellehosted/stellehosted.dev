@@ -70,7 +70,6 @@
   min-width: 0; padding: 0.833em 0.833em 0.833em 0;   /* 16 above, below and to the right (Sketch: Info at y=16, Description 16 short of the edges) */
   overflow-y: auto; scrollbar-width: none;
 }
-.dialog-date { font-size: 1.0417em; }   /* Subtitle with its size overridden to 20px, as in Sketch */
 .dialog-title { padding-right: 2.5em; }   /* clear of the X */
 .dialog-desc { margin-top: 1.25em; }   /* 32 below the date, with the 8 gap */
 .dialog-desc > * + * { margin-top: 1.042em; }
