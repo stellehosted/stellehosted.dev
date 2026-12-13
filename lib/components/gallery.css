@@ -1,16 +1,16 @@
 /* -- Gallery ---------------------
-   The Sketch "Gallery": a Heading, 20 below it justified rows of Cards, 24 apart. As wide as the
+   The Sketch "Gallery": a Heading, 16 below it justified rows of Cards, 16 apart. As wide as the
    page's content column. gallery.js sizes and places the cards: up to three a row, one image height
    per row. Each card is the Card component (card.css) inside a hitbox: an invisible button over it
    opens the entry.
    Needs text.css (.heading) and card.css. */
 .gallery {
-  display: flex; flex-direction: column; gap: 1.042rem;   /* 20 */
+  display: flex; flex-direction: column; gap: 0.833rem;   /* 16 */
   width: 100%;                                            /* fills the content column */
 }
 .gallery-cards {
   position: relative;
-  gap: min(1.25rem, 3vw);   /* 24 at full size, less in a narrow window; across and down: gallery.js reads it */
+  gap: min(0.833rem, 3vw);   /* 16 at full size, less in a narrow window; across and down: gallery.js reads it */
 }
 .gallery-measure { height: 0; }
 
