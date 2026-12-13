@@ -1,0 +1,63 @@
+/* -- Hover FX --------------------
+  A pointer light for a surface, as in the Sketch card's hover variant: a white rim round the outside of the surface that is brightest on the side facing the cursor, and a soft white glow inside it, under the cursor. Cards next to the hovered one get a fainter rim as the cursor comes close (a little like Windows 10's Reveal highlight).
+
+  Two roles, like glowFx.css (the scale + glow for icons and text):
+    .hover-fx-hit  the hitbox: whatever should react to the pointer (or keyboard focus)
+    .hover-fx      the surface that gets the light. It can be the hitbox itself, or inside it
+
+  Usage
+    <head>       <link rel="stylesheet" href="/lib/effects/hoverFx.css">
+    <body> end   <script src="/lib/effects/hoverFx.js"></script>
+    <a class="hover-fx-hit"><div class="hover-fx">...</div></a>
+    <div class="hover-fx hover-fx-hit">...</div>
+
+  What hoverFx.js sets on each .hover-fx, for CSS of your own to use too
+    --hover      1 while the pointer is on it (or it has keyboard focus), otherwise unset: the inner glow's opacity. Card dots use it (card.css)
+    --rim-angle  the direction of the cursor from the surface's center, as a CSS gradient angle
+    --lit        0 to 1: how much the rim is lit. 1 on the hovered surface, less on a neighbor the closer the cursor is
+    --hover-x / --hover-y  the cursor, in px from the surface's top left corner
+
+  Notes
+  - Set the surface's corner radius as --hover-fx-radius and border-radius: var(--hover-fx-radius): the rim is drawn outside the corners and has to know the radius to add its thickness to (CSS can't read it back)
+  - Optional (set on either element, it inherits): --hover-fx-rim, the rim's thickness (default 0.1042rem, 2 units); --hover-fx-glow, the glow's radius (default 13.0208rem, 250)
+  - It uses the surface's ::before (the rim), and adds one child element (.hover-fx-glow) to it, so it shouldn't have its own ::before. The surface is made an isolated blending group (isolation: isolate), so the glow blends with what's inside the surface only
+  - Keyboard focus lights the rim from the bottom right and shows the glow in the middle
+*/
+
+:where(.hover-fx) { position: relative; }   /* :where() so a page can still position it itself */
+.hover-fx img, .hover-fx video { dynamic-range-limit: standard; -webkit-dynamic-range-limit: standard; }   /* Safari blends HDR (above-white) pixels wrongly: soft light on them goes black or blown out. Limit to standard range */
+.hover-fx { isolation: isolate; }   /* the glow's soft-light blends only with the surface's own contents, not the page behind (Safari draws it black otherwise) */
+
+/* The rim: a ring just outside the surface, white fading from 50% on the side facing the cursor to 0% on the far side, normal blend (the Sketch card blends two directional rims with overlay and screen, which Safari doesn't render reliably). --lit scales it, so a neighbor's rim is fainter the farther the cursor is. */
+.hover-fx::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--hover-fx-rim, 0.1042rem));
+  padding: var(--hover-fx-rim, 0.1042rem);
+  border-radius: calc(var(--hover-fx-radius, 0rem) + var(--hover-fx-rim, 0.1042rem));
+  pointer-events: none;
+  background: linear-gradient(var(--rim-angle, 135deg), rgba(255,255,255,0), rgba(255,255,255,0.5));
+  /* Only the ring: the whole box minus its content box, which is the surface. */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: var(--lit, 0);
+}
+
+/* The glow: white fading out round the cursor, soft-light blended, over everything in the surface, fading in when the pointer arrives. It's its own element, which hoverFx.js adds. */
+.hover-fx-glow {
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle var(--hover-fx-glow, 13.0208rem) at var(--hover-x, 50%) var(--hover-y, 50%), #fff, rgba(255,255,255,0));
+  mix-blend-mode: soft-light;
+  opacity: var(--hover, 0);
+  transition: opacity 0.5s ease;
+}
+
+.hover-fx-hit:has(:focus-visible) .hover-fx,
+.hover-fx.hover-fx-hit:has(:focus-visible) { --hover: 1; --lit: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-fx::before, .hover-fx-glow { transition: none; }
+}

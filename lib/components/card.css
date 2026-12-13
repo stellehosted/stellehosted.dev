@@ -2,22 +2,34 @@
    The Sketch "Card": the art, edge to edge with a radius of 8, and an info bar over its bottom: the
    title, a dot per image (carousels only) and the date. 412 wide unless a gallery sets another width,
    and the height follows the art: card.js sets --ratio from the image's size, and --tint / --tint-dark
-   (an "r g b" triple: the art's average color, and that color darkened) once the image has loaded.
-   The glow around the card, the info bar's gradient and its inner shadow are all in that tint.
+   (an "r g b" triple: the art's average color, and that color darkened) once the image has loaded: the
+   info bar's gradient and its inner shadow are in that tint. Behind the image sits a copy of it at 50%,
+   blurred 8, which shows past the edges as a glow in the art's own colors.
    Needs font.css and text.css. */
 .card {
   position: relative; flex: 0 0 auto;
   width: 21.458rem; max-width: 100%;   /* 412 */
   aspect-ratio: var(--ratio, 4 / 3);
-  border-radius: 0.417rem;             /* 8 */
-  box-shadow: 0 0 0.417rem rgb(var(--tint, 0 0 0) / 0.5);   /* the glow (8): the tint, not a blurred copy */
-  transition: box-shadow 0.3s ease;
+  --hover-fx-radius: 0.417rem;         /* 8 */
+  border-radius: var(--hover-fx-radius);
 }
 .card > img {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover;
   border-radius: inherit;
 }
+.card > .card-blur {
+  opacity: 0.5;
+  filter: blur(0.417rem);   /* 8 */
+  transition: opacity 0.2s ease;
+}
+/* Its own layer, so Safari rasterizes the blur once, at full size. Only while loaded, so cards that
+   are a screen away (card.js drops their src and .loaded) don't each hold a GPU layer. */
+.card > .card-blur.loaded { will-change: filter; }
+/* A filter blur computed before the image arrives can stick (Safari keeps the blur of the empty image
+   and draws the loaded picture with hard, un-faded edges). So the copy stays hidden and unblurred
+   until card.js marks it .loaded, a frame after the image has decoded. */
+.card > .card-blur:not(.loaded) { filter: none; opacity: 0; }
 .card img:not([src]) { visibility: hidden; }   /* off-screen images have no src: no alt-text flash */
 
 /* The info bar: 16 24 16 of padding, the dark tint 0 -> 50% over a progressive background blur (0 at the
@@ -55,6 +67,9 @@
 /* An empty full-size inline box, so a shrunk title keeps the line's height and baseline. */
 .card-title::before { content: ""; font-size: 1.25rem; }
 /* Bold 24, 50% white: the dots are the same size as the title. */
+/* Only on hover (the Sketch hover variant; hoverFx.css sets --hover), and always where there is no hover. They hold their place the rest of the time, so the title never shifts. */
+.card-dots { opacity: var(--hover, 0); transition: opacity 0.2s ease; }
+@media (hover: none) { .card-dots { opacity: 1; } }
 .card-dots { grid-column: 2; white-space: nowrap; font-size: 1.25rem; font-weight: 700; line-height: 1.1; color: rgba(255,255,255,0.5); }
 /* The day (.sub, 18) over the month (.heading at 20). */
 .card-date { grid-column: 3; justify-self: end; display: flex; flex-direction: column; align-items: flex-end; }

@@ -33,7 +33,8 @@
   border-radius: 0.417em;
   transition: opacity 0.2s ease;
 }
-.dialog-stage img.dialog-glow { filter: blur(0.833em); pointer-events: none; }   /* Sketch "Blur": the same photo under itself, 16 Gaussian, so its colour bleeds past the edges */
+.dialog-stage img.dialog-glow { filter: blur(0.833em); opacity: 0.5; pointer-events: none; }   /* Sketch "Blur": the same photo under itself, 16 Gaussian at 50%, so its colour bleeds past the edges */
+.dialog-stage img.dialog-glow:not(.ready) { opacity: 0; }
 .dialog-stage img:not(.ready) { opacity: 0; }   /* no broken-image alt text while a big file loads */
 .dialog-sheet:focus { outline: none; }   /* focus lands here on open (autofocus), not on a button */
 .dialog button { font: inherit; color: #fff; cursor: pointer; border: 0; background: none; }
