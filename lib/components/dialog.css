@@ -5,9 +5,8 @@
   counting half the gap: 864 at 1920, with room for the arrows) and title + date + description on
   the right (the rest, 560 at 1920), 64 apart. Padding, gap and text sizes never scale with the window.
   The <dialog> itself is just a transparent full-viewport frame, so a click outside the sheet
-  closes it, and the sheet is a child (not the dialog) because glass.js puts the rim next to the
-  surface. Sizes are in em: .dialog's font-size is the page unit (1 unit == 19.2 canvas px), so it
-  never depends on the page's own font-size. Needs font.css, text.css and glass.css/glass.js. 
+  closes it, and the sheet is a child of the dialog. Sizes are in em: .dialog's font-size is the page unit (1 unit == 19.2 canvas px), so it
+  never depends on the page's own font-size. Needs font.css, text.css and glass.css and hoverFx.css/js. 
 */
 
 .dialog {

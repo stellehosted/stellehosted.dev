@@ -1,10 +1,11 @@
 /* ===== dock component (shared across pages: see dock.svg + dock.js) =====
    The dock is four sibling layers, all position:fixed with the same box: .dock-bg (blur strip),
-   .dock-glass (per-pill blur), .dock-wrap (the svg) and .dock-rims (overlay-blended rims). They
-   must ALL be fixed: Safari needs fixed layers to blur/blend the fixed page background, and if
-   the svg were absolute while the rest were fixed, zooming/scrolling (visual vs layout viewport)
-   would slide them out of sync. The rims are a sibling, not a child, of .dock-wrap, because a
-   fixed element is an isolated group and the rims' overlay blend would stop seeing the page.
+   .dock-glass (per-pill blur, and the pills' hoverFx rim and glow), .dock-wrap (the svg) and
+   .dock-rim-flat (the flat overlay-blended rim). They must ALL be fixed: Safari needs fixed layers to
+   blur/blend the fixed page background, and if the svg were absolute while the rest were fixed,
+   zooming/scrolling (visual vs layout viewport) would slide them out of sync. The flat rim is a sibling
+   of .dock-wrap, not a child, because a fixed element is an isolated group and its overlay blend would
+   stop seeing the page.
    Paint order is DOM order (no z-index). Sizes use the dock's own --u unit (a 1920x1080
    contain fit), so the dock never depends on a page's font-size. */
 /* The three same-box layers. --k scales the whole dock: the mobile dock in Sketch is this exact
@@ -12,7 +13,7 @@
    between layouts. --dock-bottom is how far the svg's box (which includes the pills' shadow bleed)
    hangs below the viewport. Everything inside the svg scales with its viewBox, and the glass panes
    are sized in % of this box, so they follow automatically. */
-.dock-wrap, .dock-glass, svg.dock-rims, .dock-bg {
+.dock-wrap, .dock-glass, .dock-rim-flat, .dock-bg {
   --k: 1;
   /* The dock's own "rem": fixed per display (scale.js, loaded by every page), like a navbar, so resizing
      the window never scales it and a page's html font-size never matters. */
@@ -57,7 +58,7 @@
 .dock-bg .tint { background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 100%); }
 /* Per-pill 16px background blur (Sketch "Glass"), built in dock.js. Same box as .dock-wrap so
    the panes' %-of-viewBox geometry lines up with the svg; sits between the BG strip and the
-   dock svg in paint order. Fixed for the same Safari reason as the rims below. */
+   dock svg in paint order. Fixed for the same Safari reason as the BG strip. */
 .dock-glass {
   pointer-events: none;
 }
@@ -68,15 +69,24 @@
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
-/* Rims live in a second svg so the blend sits on an HTML-level element (Safari ignores
-   mix-blend-mode on SVG children). Built in dock.js.
-   position:fixed is required, not cosmetic: the page background is a fixed layer, and Safari
-   only blends against it from another fixed layer. A position:absolute overlay (even one at
-   body level) renders as normal blend. Same box as .dock-wrap; body is the viewport, so
-   `bottom` resolves identically. */
-svg.dock-rims {
-  pointer-events: none; mix-blend-mode: overlay;
+/* The flat rim: 25% white in overlay blend, 2px inside each pill's edge, always there. One div per pill, masked
+   to the outline's inner ring (dock.js). Last in the DOM and fixed, so the blend sees the page. */
+.dock-rim-flat { pointer-events: none; mix-blend-mode: overlay; }
+.dock-rim-flat > div { position: absolute; background: rgba(255,255,255,0.25); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+/* Each pill's blur pane is also its hoverFx surface (dock.js). Its hover rim is the pane's ::after: a gradient seen
+   through --rim-mask, the pill's outline stroked 4 wide (the pane's own mask keeps the inner 2), the directional
+   50% -> 0% rim, faded in by --lit (normal blend, on top of the flat rim). The glow
+   (hoverFx's .hover-fx-glow, inside the pane) is a low-opacity normal blend for the same reason as on glass:
+   a backdrop-filter pane is its own stacking context, so soft light would have nothing behind it to work on. */
+.dock-glass > .hover-fx::after {
+  content: ""; position: absolute; inset: 0; padding: 0; border-radius: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--rim-angle, 135deg), rgba(255,255,255,0), rgba(255,255,255,0.5));
+  -webkit-mask: var(--rim-mask) 0 0 / 100% 100% no-repeat; -webkit-mask-composite: source-over;
+  mask: var(--rim-mask) 0 0 / 100% 100% no-repeat; mask-composite: add;
+  opacity: var(--lit, 0);
 }
+.dock-glass > .hover-fx > .hover-fx-glow { mix-blend-mode: normal; opacity: calc(var(--hover, 0) * 0.2); border-radius: 0; }
 /* Hitboxes are invisible rects drawn before their icon; glowFx.css makes the icons themselves
    pointer-transparent so hovering the icon still counts as hovering the hitbox. */
 .dock-wrap svg .hitbox { fill: transparent; cursor: pointer; }
@@ -88,7 +98,7 @@ svg.dock-rims {
    hangs 71.25px below the viewport (the Sketch instance is flush with the bottom), and the BG
    strip is 294.56px tall (still a 16px blur). */
 @media (aspect-ratio < 1/1) {
-  .dock-wrap, .dock-glass, svg.dock-rims, .dock-bg {
+  .dock-wrap, .dock-glass, .dock-rim-flat, .dock-bg {
     --u: min(1.7778vw, 1svh);
     --k: 1.56006;
     --dw: calc(39.010 * var(--k) * var(--u));

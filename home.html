@@ -9,6 +9,7 @@
 <script src="/lib/styles/scale.js"></script>   <!-- only sets --ui-base, which the dock uses; home keeps its own contain-fit canvas -->
 <link rel="stylesheet" href="/lib/font/font.css">
 <link rel="stylesheet" href="/lib/styles/glass.css">
+<link rel="stylesheet" href="/lib/effects/hoverFx.css">
 <link rel="stylesheet" href="/lib/styles/text.css">
 <style>
   /* Unit system: 1rem == 1 real Sketch unit on the 1920x1080 canvas. html font-size is set so 100rem == canvas width and 56.25rem == canvas height, whichever is the limiting dimension of the viewport (a "contain" fit, centered, matching Sketch's 1920x1080 artboard exactly). Every measurement below is simply the Sketch value divided by 19.2 (px / 1920 * 100). */
@@ -39,7 +40,7 @@
 
   /* ===== the 1920x1080 design canvas, contain-fit + centered ===== */
   /* NOTE: deliberately no transform / z-index / position:fixed here. Any of those makes
-     .canvas an isolated group, and mix-blend-mode on the glass rims would then only see
+     .canvas an isolated group, and the backdrop blurs would then only see
      the canvas's own contents instead of the page background behind it. */
   .canvas {
     position: absolute;
@@ -83,7 +84,7 @@
   .path-band { --r: 1.667rem; height: 37.917rem; }
   .path-band .tint { background: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%); }
 
-  /* Glass surfaces (.glass-secondary) and their rims come from lib/styles/glass.css + glass.js. Component
+  /* Glass surfaces (.glass) come from lib/styles/glass.css, their hover light from lib/effects/hoverFx.css + hoverFx.js. Component
      units: every length inside a glass component is a multiple of --u (1rem times --s). On mobile
      the Sketch pills are the desktop pills scaled up (Socials 1.18556x, Now Playing 1.60530x: blur,
      shadows, radius, gaps and type alike), so a layout only sets --s plus the box's position. */
@@ -272,7 +273,7 @@
   <h1 class="title hero-username">stellehosted</h1>
   <p class="hero-tagline">A computer person &amp; an arts person smashed into one</p>
 
-  <div class="socials glass">
+  <div class="socials glass hover-fx hover-fx-hit">
     <a class="social-item glow-fx-hit" href="https://www.instagram.com/stellehosted/">
       <span class="glow-fx"><span class="avatar" style="background-image:url('branding/Personal.jpeg')"></span>@stellehosted</span>
     </a>
@@ -284,7 +285,7 @@
     </a>
   </div>
 
-  <div class="nowplaying glass no-art" id="np-pill">
+  <div class="nowplaying glass hover-fx hover-fx-hit no-art" id="np-pill">
     <div class="np-blur" aria-hidden="true"><img id="np-cover-blur" alt=""></div>
     <a class="album-art" target="_blank" rel="noopener">
       <div class="album-art-clip"><img id="np-cover" src="album.jpg" alt="Album cover"></div>
@@ -302,7 +303,7 @@
 
 </div>
 
-<script src="/lib/styles/glass.js"></script>
+<script src="/lib/effects/hoverFx.js"></script>
 <script src="/lib/effects/glowFx.js" data-glow-fx></script>
 <script src="/lib/components/dock.js"></script>
 <script src="nowplaying.js"></script>

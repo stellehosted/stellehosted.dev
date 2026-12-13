@@ -1,6 +1,8 @@
 /* -- Hover FX --------------------
   A pointer light for a surface, as in the Sketch card's hover variant: a white rim round the inside edge of the surface that is brightest on the side facing the cursor, and a soft white glow inside it, under the cursor. Cards next to the hovered one get a fainter rim as the cursor comes close (a little like Windows 10's Reveal highlight).
 
+  It also lights the glass surfaces (glass.css): put .hover-fx and .hover-fx-hit on the same .glass or .glass-secondary element.
+
   Two roles, like glowFx.css (the scale + glow for icons and text):
     .hover-fx-hit  the hitbox: whatever should react to the pointer (or keyboard focus)
     .hover-fx      the surface that gets the light. It can be the hitbox itself, or inside it
