@@ -20,13 +20,12 @@
   Notes
   - Set the surface's corner radius as --hover-fx-radius and border-radius: var(--hover-fx-radius): the rim is drawn outside the corners and has to know the radius to add its thickness to (CSS can't read it back)
   - Optional (set on either element, it inherits): --hover-fx-rim, the rim's thickness (default 0.1042rem, 2 units); --hover-fx-glow, the glow's radius (default 13.0208rem, 250)
-  - It uses the surface's ::before (the rim), and adds one child element (.hover-fx-glow) to it, so it shouldn't have its own ::before. The surface is made an isolated blending group (isolation: isolate), so the glow blends with what's inside the surface only
+  - It uses the surface's ::before (the rim), and adds one child element (.hover-fx-glow) to it, so it shouldn't have its own ::before. The surface must not be a stacking context (no transform, filter, opacity or z-index), or the glow's soft-light blend can't see what's behind it
   - Keyboard focus lights the rim from the bottom right and shows the glow in the middle
 */
 
 :where(.hover-fx) { position: relative; }   /* :where() so a page can still position it itself */
 .hover-fx img, .hover-fx video { dynamic-range-limit: standard; -webkit-dynamic-range-limit: standard; }   /* Safari blends HDR (above-white) pixels wrongly: soft light on them goes black or blown out. Limit to standard range */
-.hover-fx { isolation: isolate; }   /* the glow's soft-light blends only with the surface's own contents, not the page behind (Safari draws it black otherwise) */
 
 /* The rim: a ring just outside the surface, white fading from 50% on the side facing the cursor to 0% on the far side, normal blend (the Sketch card blends two directional rims with overlay and screen, which Safari doesn't render reliably). --lit scales it, so a neighbor's rim is fainter the farther the cursor is. */
 .hover-fx::before {
