@@ -1,9 +1,9 @@
 /* -- Card ------------------------
    The Sketch "Card": the art, edge to edge with a radius of 8, and an info bar over its bottom: the
    title, a dot per image (carousels only) and the date. 412 wide unless a gallery sets another width,
-   and the height follows the art: card.js sets --ratio from the image's size, and --tint / --tint-dark
-   (an "r g b" triple: the art's average color, and that color darkened) once the image has loaded: the
-   info bar's gradient and its inner shadow are in that tint. Behind the image sits a copy of it at 50%,
+   and the height follows the art: card.js sets --ratio from the image's size, and --tint
+   (an "r g b" triple: the art's average color) once the image has loaded: the
+   info bar's gradient is in a slightly darkened tint. Behind the image sits a copy of it at 50%,
    blurred 8, which shows past the edges as a glow in the art's own colors.
    Needs font.css and text.css. */
 .card {
@@ -32,39 +32,28 @@
 .card > .card-blur:not(.loaded) { filter: none; opacity: 0; }
 .card img:not([src]) { visibility: hidden; }   /* off-screen images have no src: no alt-text flash */
 
-/* The info bar: 16 24 16 of padding, the dark tint 0 -> 50% over a progressive background blur (0 at the
-   top to 16 at the bottom), and a tinted inner shadow along the bottom. The outer columns are equal, which centers the dots on the card, until a long
-   title needs more than its share and pushes them to the right. */
+/* The info bar: 16 24 16 of padding over a gradient of the tint (darkened a little), 0 -> 50% -> 90% top to bottom. The outer
+   columns are equal, which centers the dots on the card, until a long title needs more than its share and
+   pushes them to the right. */
 .card-info {
   position: absolute; left: 0; right: 0; bottom: 0;
   display: grid; grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
   align-items: end; column-gap: 0.417rem;   /* 8 */
   padding: 0.833rem 1.25rem 0.833rem;
   border-radius: 0 0 0.417rem 0.417rem;
-  background: linear-gradient(rgb(var(--tint-dark, 0 0 0) / 0), rgb(var(--tint-dark, 0 0 0) / 0.5));
-  box-shadow: inset 0 -1.667rem 0.833rem -0.833rem rgb(var(--tint-dark, 0 0 0) / 0.25);   /* 0 -32 16 -16 */
+  --wash: color-mix(in srgb, rgb(var(--tint, 0 0 0)) 50%, black);   /* higher: more color, less contrast for the text */
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--wash) 50%, transparent) 45%,
+    color-mix(in srgb, var(--wash) 90%, transparent));
 }
 /* The text leans a bit further than the card does (.hover-fx-lift, hoverFx.css): parallax. */
 @media (prefers-reduced-motion: no-preference) {
-  .card-info > :not(.card-blur-strip) {
+  .card-info > * {
     translate: calc(var(--shift-x, 0) * 0.125rem) calc(var(--shift-y, 0) * 0.125rem);
     transition: translate 0.25s ease-out;
   }
   .card-info > .card-dots { transition: translate 0.25s ease-out, opacity 0.2s ease; }
-}
-/* The progressive blur: 6 stacked backdrop-blur layers, layer i masked to start i/6 of the way down, so
-   the radius ramps ~linearly from 0 at the top to 16 at the bottom (the same trick as the sidebar's
-   strip; one masked layer renders in Safari as a hard-edged band). card.js adds it first, so the text,
-   which is positioned, paints over it. */
-.card-info > * { position: relative; }
-.card-info > .card-blur-strip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.card-blur-strip > i {
-  position: absolute; inset: 0;
-  --r: 0.833rem;   /* 16 */
-  backdrop-filter: blur(calc(var(--r) * sqrt(2 * var(--i) - 1) / 6));
-  -webkit-backdrop-filter: blur(calc(var(--r) * sqrt(2 * var(--i) - 1) / 6));
-  -webkit-mask-image: linear-gradient(to bottom, transparent calc((var(--i) - 1) * 100% / 6), #000 calc(var(--i) * 100% / 6));
-  mask-image: linear-gradient(to bottom, transparent calc((var(--i) - 1) * 100% / 6), #000 calc(var(--i) * 100% / 6));
 }
 /* One line only: card.js shrinks the font (from 24) until it fits; the ellipsis is the last resort. */
 .card-title {
