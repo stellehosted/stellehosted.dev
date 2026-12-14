@@ -18,11 +18,13 @@
     --rim-angle  the direction of the cursor from the surface's center, as a CSS gradient angle
     --lit        0 to 1: how much the rim is lit. 1 on the hovered surface, less on a neighbor the closer the cursor is
     --hover-x / --hover-y  the cursor, in px from the surface's top left corner
+    --hover-angle / --hover-stretch  the way the cursor is moving, and how much the glow is stretched along it (0 at rest)
+    --hover-trail  the fading spots where the cursor has just been, as a list of gradients
 
   Notes
   - Set the surface's corner radius as --hover-fx-radius and border-radius: var(--hover-fx-radius): the rim follows the corners and has to know the radius (CSS can't read it back)
-  - Optional (set on either element, it inherits): --hover-fx-rim, the rim's thickness (default 0.1042rem, 2 units); --hover-fx-glow, the glow's radius (default 13.0208rem, 250)
-  - It uses the surface's ::after (the rim), and adds one child element (.hover-fx-glow) to it, so it shouldn't have its own ::after. The surface must not be a stacking context (no transform, filter, opacity or z-index), or the glow's soft-light blend can't see what's behind it
+  - Optional (set on either element, it inherits): --hover-fx-rim, the rim's thickness (default 0.1042rem, 2 units); --hover-fx-glow, the glow's radius (default 7rem, 115)
+  - It uses the surface's ::after (the rim), and adds one child element (.hover-fx-glow) to it, so it shouldn't have its own ::after. The surface must not be a stacking context (no transform, filter, opacity or z-index), or the glow's blend can't see what's behind it
   - Keyboard focus lights the rim from the bottom right and shows the glow in the middle
 */
 
@@ -45,15 +47,28 @@
   opacity: var(--lit, 0);
 }
 
-/* The glow: white fading out round the cursor, soft-light blended, over everything in the surface, fading in when the pointer arrives. It's its own element, which hoverFx.js adds. */
+/* The glow: white fading out round the cursor, stretched the way the cursor is moving, with a trail behind it, soft-light blended, over everything in the surface, fading in when the pointer arrives. It's its own element, which hoverFx.js adds. */
 .hover-fx-glow {
   position: absolute; inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(circle var(--hover-fx-glow, 13.0208rem) at var(--hover-x, 50%) var(--hover-y, 50%), #fff, rgba(255,255,255,0));
+  background: var(--hover-trail, none);
+  overflow: hidden;   /* clips the circle below */
   mix-blend-mode: soft-light;
-  opacity: var(--hover, 0);
+  opacity: calc(var(--hover, 0));
   transition: opacity 0.5s ease;
+}
+/* The light itself: a circle centered on the cursor, which as it moves is turned that way, lengthened and narrowed, and dragged back a little so more of it trails behind than leads. A transform, as a CSS radial gradient can't be rotated. */
+.hover-fx-glow::before {
+  --r: var(--hover-fx-glow, 7rem);
+  --s: var(--hover-stretch, 0);
+  content: "";
+  position: absolute;
+  left: calc(var(--hover-x, 50%) - var(--r));
+  top: calc(var(--hover-y, 50%) - var(--r));
+  width: calc(2 * var(--r)); height: calc(2 * var(--r));
+  background: radial-gradient(closest-side, #ffffff 10%, rgba(255,255,255,0));   /* a solid core, for brightness without a wider glow */
+  transform: rotate(var(--hover-angle, 0rad)) translateX(calc(var(--r) * var(--s) * -0.35)) scale(calc(1 + var(--s)), calc(1 - var(--s) * 0.4));
 }
 
 .hover-fx-hit:has(:focus-visible) .hover-fx,

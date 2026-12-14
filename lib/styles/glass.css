@@ -41,7 +41,7 @@
     inset 0 0 calc(6.667 * var(--u)) rgba(255,255,255,0.16);
 }
 
-/* hoverFx's glow on glass: normal blend at a low opacity. Soft light needs the picture behind to work on, but a glass element is its own stacking context, so it only sees the 20% fill and a bright white glow comes out nearly solid. */
+/* hoverFx's glow on glass: normal blend at a low opacity. A glass element is its own stacking context, so the glow's soft-light blend would only see the 20% fill, not the picture behind. */
 .glass > .hover-fx-glow, .glass-secondary > .hover-fx-glow {
   mix-blend-mode: normal;
   opacity: calc(var(--hover, 0) * 0.2);
