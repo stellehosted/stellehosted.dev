@@ -8,23 +8,24 @@
    stop seeing the page.
    Paint order is DOM order (no z-index). Sizes use the dock's own --u unit (a 1920x1080
    contain fit), so the dock never depends on a page's font-size. */
-/* The three same-box layers. --k scales the whole dock: the mobile dock in Sketch is this exact
-   dock at 1.56006x (pills, icons, strokes and gaps alike), so only --k and the bottom offset change
-   between layouts. --dock-bottom is how far the svg's box (which includes the pills' shadow bleed)
-   hangs below the viewport. Everything inside the svg scales with its viewBox, and the glass panes
-   are sized in % of this box, so they follow automatically. */
+/* The dock is centered in the BG band, and the band is anchored to the bottom of the viewport. Each
+   layout has its own svg (dock.js picks it) and Sketch symbol, so it sets --dw (the svg's width) and,
+   as shares of it, --ratio (the svg's height), --band (the BG's height) and --blur, here and in the
+   mobile block at the end. Everything inside the svg scales with its viewBox, and the glass panes are
+   sized in % of this box, so they follow automatically. */
 .dock-wrap, .dock-glass, .dock-rim-flat, .dock-bg {
-  --k: 1;
   /* The dock's own "rem": fixed per display (scale.js, loaded by every page), like a navbar, so resizing
      the window never scales it and a page's html font-size never matters. */
   --u: var(--ui-base);
   /* Dock width is 38.385 units, capped only as an emergency: 93svh keeps it inside a very short
      window and 92vw inside a narrow one. svh, not vh, so mobile toolbars don't resize it. */
-  --dw: min(calc(38.385 * var(--u) * var(--k)), calc(93svh * var(--k)), 92vw);
-  --dock-bottom: calc(var(--dw) * -0.06106);   /* -2.34rem at the design size */
+  --dw: min(calc(38.385 * var(--u)), 93svh, 92vw);
+  --ratio: 0.25237;   /* 186 / 737 */
+  --band: 0.23881;    /* 176 / 737 */
+  --blur: 0.02171;    /* 16 / 737 */
   position: fixed;
-  left: calc(50% - var(--dw) / 2); bottom: var(--dock-bottom);
-  width: var(--dw); height: calc(var(--dw) * 0.35821);   /* 13.75 / 38.385 */
+  left: calc(50% - var(--dw) / 2); bottom: calc(var(--dw) * (var(--band) - var(--ratio)) / 2);   /* same center as the BG */
+  width: var(--dw); height: calc(var(--dw) * var(--ratio));
 }
 .dock-wrap {
   pointer-events: auto;   /* stays clickable even if a page sets pointer-events: none on its content */
@@ -38,9 +39,8 @@
    solid to the bottom, so the radius climbs ~linearly from 0 at the top edge to 16px at the
    bottom, with no sharp residue between steps (triangle masks left sharp strips). position:fixed is deliberate, see dock.js. */
 .dock-bg {
-  /* Locked to the dock's scale (--dw, shared above): 176px band and 16px blur at the design size. */
-  --band: 0.23881;   /* 9.167 / 38.385 */
-  --r: calc(var(--dw) * 0.02170);   /* 0.833 / 38.385 */
+  /* Locked to the dock's scale: --dw, --band and --blur are shared above. */
+  --r: calc(var(--dw) * var(--blur));
   position: fixed; left: 0; right: 0; bottom: 0;
   width: auto;   /* the shared rule above gives the dock its --dw width; the band spans the viewport */
   height: calc(var(--dw) * var(--band));
@@ -64,8 +64,8 @@
 }
 .dock-glass > div {
   position: absolute;
-  backdrop-filter: blur(calc(var(--dw) * 0.02170));
-  -webkit-backdrop-filter: blur(calc(var(--dw) * 0.02170));
+  backdrop-filter: blur(calc(var(--dw) * var(--blur)));
+  -webkit-backdrop-filter: blur(calc(var(--dw) * var(--blur)));
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
@@ -92,17 +92,17 @@
 .dock-wrap svg .hitbox { fill: transparent; cursor: pointer; }
 /* Hover scale + glow comes from the shared glowFx.css (.glow-fx-hit / .glow-fx classes in dock.svg). */
 
-/* ===== mobile (Sketch "Dock (Mobile)", 1080x1920 canvas) =====
+/* ===== mobile (Sketch "Dock (Mobile)", dock-mobile.svg) =====
    Applies to every page in portrait: the dock is self-contained, so no page opts in. --u becomes
-   the 1080x1920 contain-fit unit (19.2 px of the canvas, same convention as desktop). The svg box
-   hangs 58.75px below the viewport (the Sketch instance is flush with the bottom), and the BG
-   strip is 294.56px tall (still a 16px blur). */
+   the 1080x1920 contain-fit unit (19.2 px of the canvas, same convention as desktop). The svg is
+   1104x276, the same height as the BG, and 12px wider than the canvas on each side. dock.js has the
+   same media query. */
 @media (aspect-ratio < 1/1) {
   .dock-wrap, .dock-glass, .dock-rim-flat, .dock-bg {
     --u: min(1.7778vw, 1svh);
-    --k: 1.56006;
-    --dw: calc(38.385 * var(--k) * var(--u));
-    --dock-bottom: calc(-3.06 * var(--u));
+    --dw: calc(57.5 * var(--u));   /* 1104 / 19.2 */
+    --ratio: 0.25;                 /* 276 / 1104 */
+    --band: 0.25;                  /* 276 / 1104 */
+    --blur: 0.01449;               /* 16 / 1104 */
   }
-  .dock-bg { --band: 0.25620; }   /* 15.342 / (38.385 * 1.56006) */
 }
