@@ -9,6 +9,15 @@ const { scanArt, scanPhotos, scanDesign, serveContent } = require('./content');
 
 const PORT = process.env.PORT || 8080;
 
+// Filenames don't change between deploys, so only files that can safely go stale skip revalidation.
+function cacheControl(file) {
+  // Cached for a year without asking: rename a font if you ever change it.
+  if (file.endsWith('.ttf')) return 'public, max-age=31536000, immutable';
+  if (file.startsWith(`branding${path.sep}`)) return 'public, max-age=86400';
+  // no-cache = always revalidate: stops browsers serving a stale nowplaying.js/home.html after a deploy.
+  return 'no-cache';
+}
+
 function serveStatic(req, res, urlPath) {
   let rel;
   try {
@@ -25,17 +34,30 @@ function serveStatic(req, res, urlPath) {
     res.writeHead(403).end();
     return;
   }
-  fs.readFile(filePath, (err, data) => {
-    if (err) {
+  fs.stat(filePath, (err, stat) => {
+    if (err || !stat.isFile()) {
       res.writeHead(404).end('Not found');
       return;
     }
-    // no-cache = always revalidate: stops browsers serving a stale nowplaying.js/home.html after a deploy.
-    res.writeHead(200, {
+    const lastModified = stat.mtime.toUTCString();
+    const headers = {
       'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
+      'Cache-Control': cacheControl(path.relative(SITE_ROOT, filePath)),
+      'Last-Modified': lastModified,
+    };
+    // Exact match, not "newer than": a rollback to an older file must also be re-sent.
+    if (req.headers['if-modified-since'] === lastModified) {
+      res.writeHead(304, headers).end();
+      return;
+    }
+    fs.readFile(filePath, (err, data) => {
+      if (err) {
+        res.writeHead(404).end('Not found');
+        return;
+      }
+      res.writeHead(200, headers);
+      res.end(data);
     });
-    res.end(data);
   });
 }
 
