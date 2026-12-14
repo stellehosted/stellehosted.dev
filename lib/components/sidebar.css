@@ -15,7 +15,7 @@
    heading whose section is on screen gets .is-active (sidebar.js tracks it): pill + violet glow +
    lit light. Put the nav after the page content in the DOM: the strip blurs whatever paints
    before it.
-   In portrait it's a thin rail of lights instead: see the mobile section at the bottom. */
+   Below 4:3 it's a thin rail of lights instead: see the mobile section at the bottom. */
 
 /* The title and the headings are the shared .title / .heading text styles (text.css, link it before
    this file): sidebar.js adds .heading to each heading's text, and the title carries .title in the
@@ -124,11 +124,11 @@
 }
 
 /* ===== mobile (Sketch "Photos (Mobile)", 1080x1920 canvas) =====
-   Applies to every page in portrait, like the dock. The sidebar is a 124px rail: the title turned on
+   Applies to every page below 4:3, like the dock. The sidebar is a 124px rail: the title turned on
    its side over a column of lights, one per heading. Tapping a light goes to its section; holding it
    expands it into a pill with the heading's name (sidebar.js adds .is-peek and --name-w, the name's
    width). Pages set their own content margin to clear the rail. */
-@media (aspect-ratio < 1/1) {
+:where(.mobile) {
   .sidebar {
     width: 6.458rem; height: 100svh;          /* 124 */
     align-items: center;
@@ -201,6 +201,8 @@
     transition: opacity 0.2s ease 0.1s;
   }
 }
-@media (aspect-ratio < 1/1) and (prefers-reduced-motion: reduce) {
-  .sidebar-heading::before { transition: opacity 0.15s ease; }
+@media (prefers-reduced-motion: reduce) {
+  :where(.mobile) {
+    .sidebar-heading::before { transition: opacity 0.15s ease; }
+  }
 }

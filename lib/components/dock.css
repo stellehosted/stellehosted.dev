@@ -93,11 +93,11 @@
 /* Hover scale + glow comes from the shared glowFx.css (.glow-fx-hit / .glow-fx classes in dock.svg). */
 
 /* ===== mobile (Sketch "Dock (Mobile)", dock-mobile.svg) =====
-   Applies to every page in portrait: the dock is self-contained, so no page opts in. --u becomes
+   Applies to every page below 4:3: the dock is self-contained, so no page opts in. --u becomes
    the 1080x1920 contain-fit unit (19.2 px of the canvas, same convention as desktop). The svg is
    1104x276, the same height as the BG, and 12px wider than the canvas on each side. dock.js has the
    same media query. */
-@media (aspect-ratio < 1/1) {
+:where(.mobile) {
   .dock-wrap, .dock-glass, .dock-rim-flat, .dock-bg {
     --u: min(1.7778vw, 1svh);
     --dw: calc(57.5 * var(--u));   /* 1104 / 19.2 */

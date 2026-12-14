@@ -5,7 +5,7 @@
              the top and bottom of the viewport, 50 of padding: art on the left (60% of the content box
              counting half the gap: 880 at 1920, with the arrows), title + date + description on the
              right (the rest), 64 apart
-    Mobile   (portrait, at the end of this file) the whole screen, no glass: title + date, art,
+    Mobile   (below 4:3, at the end of this file) the whole screen, no glass: title + date, art,
              description, then a row with the arrows and the X
   Only the description scrolls. Padding, gap and text sizes never scale with the window.
   The <dialog> itself is just a transparent full-viewport frame, so a click outside the sheet
@@ -101,7 +101,7 @@ html:has(.dialog[open]) { overflow: hidden; }   /* the pages scroll the document
    Portrait, like the dock (dialog.js has the same media query). 1em is the 1080x1920 canvas's contain-fit
    unit (19.2 px of the canvas), the sheet is the whole screen with 100 of padding, and its rows are 64
    apart. Text and icons are twice the desktop's. */
-@media (aspect-ratio < 1/1) {
+:where(.mobile) {
   .dialog { font-size: min(1.7778vw, 1svh); }
   .dialog-sheet {
     inset: 0;

@@ -55,7 +55,7 @@
   .content section + section { margin-top: 4.375rem; }   /* 84 */
 
   /* Mobile: the sidebar is a 124 rail (sidebar.css), so the column starts right after it, as on photos.html. */
-  @media (aspect-ratio < 1/1) {
+  :where(.mobile) {
     .content { margin-left: 6.458rem; margin-right: 2.604rem; padding: 4.167rem 0 15rem; }
     .content section { scroll-margin-top: 4.167rem; }
   }
