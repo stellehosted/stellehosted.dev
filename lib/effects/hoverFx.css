@@ -1,11 +1,13 @@
 /* -- Hover FX --------------------
-  A pointer light for a surface, as in the Sketch card's hover variant: a white rim round the inside edge of the surface that is brightest on the side facing the cursor, and a soft white glow inside it, under the cursor. Cards next to the hovered one get a fainter rim as the cursor comes close (a little like Windows 10's Reveal highlight).
+  A pointer light for a surface, as in the Sketch card's hover variant: a soft white glow under the cursor and, opted into, a white rim round the inside edge of the surface that is brightest on the side facing the cursor. Surfaces next to the hovered one get a fainter rim as the cursor comes close
 
   It also lights the glass surfaces (glass.css): put .hover-fx and .hover-fx-hit on the same .glass or .glass-secondary element.
 
   Two roles, like glowFx.css (the scale + glow for icons and text):
     .hover-fx-hit  the hitbox: whatever should react to the pointer (or keyboard focus)
     .hover-fx      the surface that gets the light. It can be the hitbox itself, or inside it
+    .hover-fx-rim  optional, on a .hover-fx: the rim. Without it the surface only gets the glow
+    .hover-fx-lift optional, on a .hover-fx inside its hitbox: it also grows and leans towards the cursor, and bounces when the cursor stops short from a fast move
 
   Usage
     <head>       <link rel="stylesheet" href="/lib/effects/hoverFx.css">
@@ -18,21 +20,22 @@
     --rim-angle  the direction of the cursor from the surface's center, as a CSS gradient angle
     --lit        0 to 1: how much the rim is lit. 1 on the hovered surface, less on a neighbor the closer the cursor is
     --hover-x / --hover-y  the cursor, in px from the surface's top left corner
+    --shift-x / --shift-y  the cursor from the surface's center, -1 to 1, on the hovered one only: for .hover-fx-lift and parallax (card.css)
     --hover-angle / --hover-stretch  the way the cursor is moving, and how much the glow is stretched along it (0 at rest)
     --hover-trail  the fading spots where the cursor has just been, as a list of gradients
 
   Notes
   - Set the surface's corner radius as --hover-fx-radius and border-radius: var(--hover-fx-radius): the rim follows the corners and has to know the radius (CSS can't read it back)
   - Optional (set on either element, it inherits): --hover-fx-rim, the rim's thickness (default 0.1042rem, 2 units); --hover-fx-glow, the glow's radius (default 7rem, 115)
-  - It uses the surface's ::after (the rim), and adds one child element (.hover-fx-glow) to it, so it shouldn't have its own ::after. The surface must not be a stacking context (no transform, filter, opacity or z-index), or the glow's blend can't see what's behind it
+  - It adds one child element (.hover-fx-glow) to the surface. The rim uses the surface's ::after, so one with .hover-fx-rim shouldn't have its own. The glow blends with what's behind it up to the nearest stacking context (a transform, filter, opacity or z-index): a surface that is one, like a lifted one, only has its own content to blend with
   - Keyboard focus lights the rim from the bottom right and shows the glow in the middle
 */
 
 :where(.hover-fx) { position: relative; }   /* :where() so a page can still position it itself */
 .hover-fx img, .hover-fx video { dynamic-range-limit: standard; -webkit-dynamic-range-limit: standard; }   /* Safari blends HDR (above-white) pixels wrongly: soft light on them goes black or blown out. Limit to standard range */
 
-/* The rim: a ring just inside the surface, over the art, white fading from 50% on the side facing the cursor to 0% on the far side, normal blend (the Sketch card blends two directional rims with overlay and screen, which Safari doesn't render reliably). Inside, it picks up the art's own colors. --lit scales it, so a neighbor's rim is fainter the farther the cursor is. It's the ::after, so it paints over the surface's children. */
-.hover-fx::after {
+/* Rim, opt-in: a ring just inside the surface, over the art, white fading from 50% on the side facing the cursor to 0% on the far side, normal blend (the Sketch card blends two directional rims with overlay and screen, which Safari doesn't render reliably). Inside, it picks up the art's own colors. --lit scales it, so a neighbor's rim is fainter the farther the cursor is. It's the ::after, so it paints over the surface's children. */
+.hover-fx-rim::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -71,9 +74,18 @@
   transform: rotate(var(--hover-angle, 0rad)) translateX(calc(var(--r) * var(--s) * -0.35)) scale(calc(1 + var(--s)), calc(1 - var(--s) * 0.4));
 }
 
+/* Lift, opt-in: under the cursor the surface grows a little and leans towards it. The hitbox has to be a separate element around it, which stays put, so the edges never run from the cursor. */
+@media (prefers-reduced-motion: no-preference) {
+  .hover-fx-lift {
+    scale: calc(1 + var(--hover, 0) * 0.01);
+    translate: calc(var(--shift-x, 0) * 0.25rem) calc(var(--shift-y, 0) * 0.25rem);
+    transition: scale 0.25s ease-out, translate 0.25s ease-out;
+  }
+}
+
 .hover-fx-hit:has(:focus-visible) .hover-fx,
 .hover-fx.hover-fx-hit:has(:focus-visible) { --hover: 1; --lit: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hover-fx::after, .hover-fx-glow { transition: none; }
+  .hover-fx-rim::after, .hover-fx-glow { transition: none; }
 }

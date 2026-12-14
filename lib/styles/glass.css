@@ -3,11 +3,11 @@
     .glass            gray 20% fill, 16px background blur, soft outer and inner glows
     .glass-secondary  dark gray (#202020) 20% fill, 32px background blur, wide faint inner glow (the dialog sheet)
   (The dock's white-fill pills are the "Dock" style: not reusable, built in dock.js.)
-  Add .hover-fx and .hover-fx-hit (hoverFx.css/js) for the rim light and glow that follow the cursor: the 2px rim is hoverFx's, drawn just inside the edge.
+  Add .hover-fx, .hover-fx-rim and .hover-fx-hit (hoverFx.css/js) for the rim light and glow that follow the cursor: the 2px rim is hoverFx's, drawn just inside the edge.
 
   Usage
     <head>       <link rel="stylesheet" href="/lib/styles/glass.css">
-    class="glass" or class="glass-secondary" on any element, which needs its own position and size (plus class="hover-fx hover-fx-hit" for the hover light)
+    class="glass" or class="glass-secondary" on any element, which needs its own position and size (plus class="hover-fx hover-fx-rim hover-fx-hit" for the hover light)
 
   Notes
   - Fixed: fill, blur, glows. Only the radius and the scale are per element
@@ -48,7 +48,7 @@
 }
 
 /* The rim on glass at rest is a flat 10% white; as hoverFx lights it (--lit, 0 to 1) that gives way to the directional 50% -> 0% rim. */
-.glass.hover-fx::after, .glass-secondary.hover-fx::after {
+.glass.hover-fx-rim::after, .glass-secondary.hover-fx-rim::after {
   opacity: 1;
   background:
     linear-gradient(var(--rim-angle, 135deg), rgba(255,255,255,0), rgba(255,255,255,calc(0.5 * var(--lit, 0)))),

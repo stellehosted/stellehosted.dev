@@ -78,7 +78,7 @@
    50% -> 0% rim, faded in by --lit (normal blend, on top of the flat rim). The glow
    (hoverFx's .hover-fx-glow, inside the pane) is a low-opacity normal blend for the same reason as on glass:
    a backdrop-filter pane is its own stacking context, so soft light would have nothing behind it to work on. */
-.dock-glass > .hover-fx::after {
+.dock-glass > .hover-fx-rim::after {
   content: ""; position: absolute; inset: 0; padding: 0; border-radius: 0;
   pointer-events: none;
   background: linear-gradient(var(--rim-angle, 135deg), rgba(255,255,255,0), rgba(255,255,255,0.5));

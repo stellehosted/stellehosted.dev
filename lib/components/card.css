@@ -44,6 +44,14 @@
   background: linear-gradient(rgb(var(--tint-dark, 0 0 0) / 0), rgb(var(--tint-dark, 0 0 0) / 0.5));
   box-shadow: inset 0 -1.667rem 0.833rem -0.833rem rgb(var(--tint-dark, 0 0 0) / 0.25);   /* 0 -32 16 -16 */
 }
+/* The text leans a bit further than the card does (.hover-fx-lift, hoverFx.css): parallax. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-info > :not(.card-blur-strip) {
+    translate: calc(var(--shift-x, 0) * 0.125rem) calc(var(--shift-y, 0) * 0.125rem);
+    transition: translate 0.25s ease-out;
+  }
+  .card-info > .card-dots { transition: translate 0.25s ease-out, opacity 0.2s ease; }
+}
 /* The progressive blur: 6 stacked backdrop-blur layers, layer i masked to start i/6 of the way down, so
    the radius ramps ~linearly from 0 at the top to 16 at the bottom (the same trick as the sidebar's
    strip; one masked layer renders in Safari as a hard-edged band). card.js adds it first, so the text,
