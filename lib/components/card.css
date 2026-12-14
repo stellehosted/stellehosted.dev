@@ -21,7 +21,7 @@
 .card > .card-blur {
   opacity: 0.5;
   filter: blur(0.417rem);   /* 8 */
-  transition: opacity 0.2s ease;
+  transition: opacity 0.4s ease;
 }
 /* Its own layer, so Safari rasterizes the blur once, at full size. Only while loaded, so cards that
    are a screen away (card.js drops their src and .loaded) don't each hold a GPU layer. */
@@ -31,6 +31,15 @@
    until card.js marks it .loaded, a frame after the image has decoded. */
 .card > .card-blur:not(.loaded) { filter: none; opacity: 0; }
 .card img:not([src]) { visibility: hidden; }   /* off-screen images have no src: no alt-text flash */
+
+/* Loading in: the art pops in (fades up from slightly small), then the info bar fades in over it. Until then
+   the glow and the bar are hidden too, so neither hovers over an empty card. */
+.card > .card-art { opacity: 0; scale: 0.9; transition: opacity 0.3s ease, scale 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+.card > .card-art.loaded { opacity: 1; scale: 1; }
+.card:not(:has(> .card-art.loaded)) > .card-blur { opacity: 0; }
+.card > .card-info { opacity: 0; }
+.card > .card-art.loaded ~ .card-info, .card.failed > .card-info { opacity: 1; transition: opacity 0.3s ease 0.1s; }
+@media (prefers-reduced-motion: reduce) { .card > .card-art { scale: 1; } }
 
 /* The info bar: 16 24 16 of padding over a gradient of the tint (darkened a little), 0 -> 50% -> 90% top to bottom. The outer
    columns are equal, which centers the dots on the card, until a long title needs more than its share and
