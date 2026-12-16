@@ -47,6 +47,10 @@ async function scanDesign() {
   return { galleries: await withSizedGalleries(manifest('design').view.galleries) };
 }
 
+async function scanSpacestation() {
+  return { galleries: await withSizedGalleries(manifest('spacestation').view.galleries) };
+}
+
 // Serves the images the manifests name. Unlike the site's own files these are big, so revalidate with
 // Last-Modified (304 when unchanged) instead of re-sending the image on every visit.
 function serveContent(req, res, urlPath) {
@@ -110,4 +114,4 @@ function serveContent(req, res, urlPath) {
   });
 }
 
-module.exports = { scanArt, scanPhotos, scanDesign, serveContent };
+module.exports = { scanArt, scanPhotos, scanDesign, scanSpacestation, serveContent };

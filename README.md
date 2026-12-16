@@ -28,13 +28,16 @@ You want photo? We have photo!
 ### design.html
 My design work.
 
+### spacestation.html
+A blog: each card is a post, and its `description` is the text.
+
 More pages coming soon...
 
 <br>
 
 # Adding Content (`content/`)
 - Served content is in the root folder `content/`, the YAMLs in `content/manifests/`
-- `art.yaml` (`/art`) & `photos.yaml` (`/photos`) & `design.yaml` (`/design`)
+- `art.yaml` (`/art`) & `photos.yaml` (`/photos`) & `design.yaml` (`/design`) & `spacestation.yaml` (`/spacestation`)
 - **Image Formats:** `png`, `jpg`, `webp`, `avif`, `gif` and `heic`
 
 ### `gallery:`

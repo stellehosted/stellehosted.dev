@@ -1,4 +1,4 @@
-// Content manifests (art.yaml, photos.yaml, design.yaml): what is on the site, and which files may be served.
+// Content manifests (art.yaml, photos.yaml, design.yaml, spacestation.yaml): what is on the site, and which files may be served.
 
 const fs = require('fs');
 const path = require('path');
@@ -6,11 +6,12 @@ const { CONTENT_DIR, MANIFEST_DIR } = require('./config');
 
 // ---- Content manifests -----------------------------------------------------------------------
 // The content folder (a NAS share) holds far more than the site shows, so nothing is discovered by
-// listing folders. Two YAML files in its manifests/ folder say what is on the site, and ONLY the images they
+// listing folders. The YAML files in its manifests/ folder say what is on the site, and ONLY the images they
 // name can be served from /content/ (see README, "Adding Content"):
 //   art.yaml     { gallery: [...] }
 //   photos.yaml  { gallery: [...] }
 //   design.yaml  { gallery: [...] }
+//   spacestation.yaml  { gallery: [...] }
 // A gallery is { name, folder, cards: [...] }. Its name is its heading on the page and in the sidebar,
 // and the headings are in the order listed. Its cards are paths relative to `folder` (a path
 // relative to the content folder). A card is an image path, or { image | dir, description }: `dir` is a folder whose
@@ -131,9 +132,14 @@ function buildDesign(doc) {
   return { view: { galleries: readGalleries(doc?.gallery, 'design.yaml gallery', allowed) }, allowed };
 }
 
+function buildSpacestation(doc) {
+  const allowed = newAllowed();
+  return { view: { galleries: readGalleries(doc?.gallery, 'spacestation.yaml gallery', allowed) }, allowed };
+}
+
 // Parsed manifests, re-read when the file's mtime changes. A manifest that fails to parse keeps
 // serving the last good version (an error with line and column goes to the log).
-const MANIFESTS = { art: buildArt, photos: buildPhotos, design: buildDesign };
+const MANIFESTS = { art: buildArt, photos: buildPhotos, design: buildDesign, spacestation: buildSpacestation };
 const manifests = {};
 
 function manifest(name) {
