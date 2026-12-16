@@ -60,9 +60,9 @@
     .content section { scroll-margin-top: 4.167rem; }
   }
 
-  /* The dialog is text first: the mobile layout on every screen, in a column as wide as that canvas (1080), with less height for the art when there is text. */
-  :where(.mobile) .dialog-sheet { max-width: 56.25em; margin: 0 auto; }
+  /* The dialog is text first: the mobile layout on every screen (openDialog, below), with less height for the art when there is text. */
   .dialog:not(.no-desc) .dialog-stage { max-height: 30svh; }
+  :where(html:not(.mobile)) .dialog-sheet { padding-inline: 25vw; }   /* on a wide screen, the column is half of it */
 </style>
 </head>
 <body>
