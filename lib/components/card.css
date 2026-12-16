@@ -40,6 +40,8 @@
 .card > .card-info { opacity: 0; }
 .card > .card-art.loaded ~ .card-info, .card.failed > .card-info { opacity: 1; transition: opacity 0.3s ease 0.1s; }
 @media (prefers-reduced-motion: reduce) { .card > .card-art { scale: 1; } }
+/* Nor the hover light: with nothing drawn under it, its soft-light blend shows as a plain white patch. */
+.card:not(:has(> .card-art.loaded), .failed) > .hover-fx-glow { opacity: 0; }
 
 /* The info bar: 16 24 16 of padding over a gradient of the tint (darkened a little), 0 -> 50% -> 90% top to bottom. The outer
    columns are equal, which centers the dots on the card, until a long title needs more than its share and
