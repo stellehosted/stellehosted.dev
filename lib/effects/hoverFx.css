@@ -20,7 +20,7 @@
     --rim-angle  the direction of the cursor from the surface's center, as a CSS gradient angle
     --lit        0 to 1: how much the rim is lit. 1 on the hovered surface, less on a neighbor the closer the cursor is
     --hover-x / --hover-y  the cursor, in px from the surface's top left corner
-    --shift-x / --shift-y  the cursor from the surface's center, -1 to 1, on the hovered one only: for .hover-fx-lift and parallax (card.css)
+    --shift-x / --shift-y  the cursor from the surface's center, -1 to 1, on the hovered one, easing there and back to 0 after: for .hover-fx-lift and parallax (card.css)
     --hover-angle / --hover-stretch  the way the cursor is moving, and how much the glow is stretched along it (0 at rest)
     --hover-trail  the fading spots where the cursor has just been, as a list of gradients
 
@@ -79,7 +79,7 @@
   .hover-fx-lift {
     scale: calc(1 + var(--hover, 0) * 0.01);
     translate: calc(var(--shift-x, 0) * 0.25rem) calc(var(--shift-y, 0) * 0.25rem);
-    transition: scale 0.25s ease-out, translate 0.25s ease-out;
+    transition: scale 0.25s ease-out;   /* not translate: hoverFx.js eases --shift-x / --shift-y itself */
   }
 }
 

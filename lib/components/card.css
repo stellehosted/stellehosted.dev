@@ -60,9 +60,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .card-info > * {
     translate: calc(var(--shift-x, 0) * 0.125rem) calc(var(--shift-y, 0) * 0.125rem);
-    transition: translate 0.25s ease-out;
   }
-  .card-info > .card-dots { transition: translate 0.25s ease-out, opacity 0.2s ease; }
 }
 /* One line only: card.js shrinks the font (from 24) until it fits; the ellipsis is the last resort. */
 .card-title {
