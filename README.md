@@ -56,7 +56,7 @@ The images in a `gallery`, relative to `folder`, sorted by name
 |---|---|
 | `image` | Single-image card<br>`[yyyy-mm-dd] imageName` |
 | `dir` | Multi-image directory<br>`[yyyy-mm-dd] multiImage` |
-| `description` | (optional) Markdown |
+| `description` | (optional) Markdown. Without one, the title (as h1) and caption in the image's metadata are used |
 
 <br>
 

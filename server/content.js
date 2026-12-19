@@ -5,6 +5,7 @@ const path = require('path');
 const { CONTENT_DIR, MIME } = require('./config');
 const { manifest, isAllowed, cleanPath, listImages, contentUrl, NEEDS_CONVERSION } = require('./manifests');
 const { imageSize, jpegFor, thumbnailFor, THUMB_WIDTHS } = require('./images');
+const { descriptionsFor } = require('./metadata');
 
 // Fills in each entry's images (a `dir` is listed now, so new files show up without touching the
 // YAML) with their served URL and display size. An image the manifest names but the share doesn't
@@ -27,9 +28,19 @@ async function withSizes(entries) {
   return sized.filter(Boolean);
 }
 
+// An entry with no description in the manifest gets them from its images' own titles and captions:
+// one per image, which the dialog shows with that image.
+async function withDescriptions(entries) {
+  const images = entries.filter((e) => !e.description).flatMap((e) => e.images);
+  const found = await descriptionsFor(images.map((image) =>
+    path.join(CONTENT_DIR, decodeURIComponent(image.src.slice('/content/'.length)))));
+  images.forEach((image, i) => { image.description = found[i]; });
+  return entries;
+}
+
 async function withSizedGalleries(list) {
   const sized = await Promise.all(list.map(async (g) => {
-    const pieces = await withSizes(g.pieces);
+    const pieces = await withDescriptions(await withSizes(g.pieces));
     return pieces.length ? { name: g.name, pieces } : null;
   }));
   return sized.filter(Boolean);
